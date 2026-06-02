@@ -1,0 +1,588 @@
+openapi: "3.0.3"
+info:
+  title: "Spring Boot API Demo Progra 3"
+  version: "v1.0.0"
+  description: "API de referencia para taller Spring Boot"
+  contact:
+    name: "Progra 3"
+    email: "docente@umg.edu.gt"
+
+paths:
+  /api/v1:
+    get:
+      tags:
+        - workshop
+      summary: "Health check del workshop"
+      operationId: getWorkshopHealth
+      responses:
+        "200":
+          description: "Estado del workshop"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                  mensaje:
+                    type: string
+
+  /api/v1/saludos:
+    get:
+      tags:
+        - workshop
+      summary: "Saludo por GET con query param"
+      operationId: saludarPorGet
+      parameters:
+        - name: nombre
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "Mundo"
+      responses:
+        "200":
+          description: "Saludo exitoso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaludoResponse"
+        "400":
+          description: "Error de negocio"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+        - workshop
+      summary: "Saludo por POST con cuerpo"
+      operationId: saludarPorPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaludoRequest"
+      responses:
+        "200":
+          description: "Saludo exitoso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaludoResponse"
+        "400":
+          description: "Validacion o error de negocio"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/simulaciones/prestamo:
+    post:
+      tags:
+        - simulaciones
+      summary: "Simular prestamo con cuota fija"
+      operationId: simularPrestamo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrestamoRequest"
+      responses:
+        "200":
+          description: "Simulacion exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrestamoResponse"
+        "400":
+          description: "Validacion o error de negocio"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/demo/estado/singleton/{valor}:
+    post:
+      tags:
+        - demo-estado
+      summary: "Actualizar valor singleton"
+      operationId: actualizarSingleton
+      parameters:
+        - name: valor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Valor actualizado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResponse"
+
+  /api/v1/demo/estado/singleton:
+    get:
+      tags:
+        - demo-estado
+      summary: "Obtener valor singleton actual"
+      operationId: obtenerSingleton
+      responses:
+        "200":
+          description: "Valor actual"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResponse"
+
+  /api/v1/demo/estado/singleton/reset:
+    post:
+      tags:
+        - demo-estado
+      summary: "Reiniciar valor singleton a 0"
+      operationId: reiniciarSingleton
+      responses:
+        "200":
+          description: "Valor reiniciado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResponse"
+
+  /api/v1/demo/estado/manual/{valor}:
+    post:
+      tags:
+        - demo-estado
+      summary: "Actualizar valor en instancia manual (sin @Service)"
+      operationId: actualizarManual
+      parameters:
+        - name: valor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Valor de la instancia manual"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResponse"
+
+  /api/v1/demo/estado/manual:
+    get:
+      tags:
+        - demo-estado
+      summary: "Obtener valor de instancia manual (siempre 0)"
+      operationId: obtenerManual
+      responses:
+        "200":
+          description: "Valor de la instancia manual"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstadoResponse"
+
+  /api/v1/categorias:
+    get:
+      tags:
+        - categorias
+      summary: "Listar todas las categorias"
+      operationId: listarCategorias
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: "Lista de categorias"
+          content:
+            application/json:
+              schema:
+                type: object
+    post:
+      tags:
+        - categorias
+      summary: "Crear nueva categoria"
+      operationId: crearCategoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaRequest"
+      responses:
+        "201":
+          description: "Categoria creada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoriaResponse"
+        "400":
+          description: "Validacion fallida"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/categorias/{id}:
+    get:
+      tags:
+        - categorias
+      summary: "Obtener categoria por id"
+      operationId: obtenerCategoria
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: "Categoria encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoriaResponse"
+        "404":
+          description: "Categoria no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags:
+        - categorias
+      summary: "Actualizar categoria por id"
+      operationId: actualizarCategoria
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaRequest"
+      responses:
+        "200":
+          description: "Categoria actualizada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoriaResponse"
+        "404":
+          description: "Categoria no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - categorias
+      summary: "Eliminar categoria por id"
+      operationId: eliminarCategoria
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          description: "Categoria eliminada"
+        "404":
+          description: "Categoria no encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/productos:
+    get:
+      tags:
+        - productos
+      summary: "Listar todos los productos"
+      operationId: listarProductos
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: "Lista de productos"
+          content:
+            application/json:
+              schema:
+                type: object
+    post:
+      tags:
+        - productos
+      summary: "Crear nuevo producto"
+      operationId: crearProducto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoRequest"
+      responses:
+        "201":
+          description: "Producto creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoResponse"
+        "400":
+          description: "Validacion fallida"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/productos/{id}:
+    get:
+      tags:
+        - productos
+      summary: "Obtener producto por id"
+      operationId: obtenerProducto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: "Producto encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoResponse"
+        "404":
+          description: "Producto no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags:
+        - productos
+      summary: "Actualizar producto por id"
+      operationId: actualizarProducto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductoRequest"
+      responses:
+        "200":
+          description: "Producto actualizado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductoResponse"
+        "404":
+          description: "Producto no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - productos
+      summary: "Eliminar producto por id"
+      operationId: eliminarProducto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          description: "Producto eliminado"
+        "404":
+          description: "Producto no encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    SaludoRequest:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+
+    SaludoResponse:
+      type: object
+      properties:
+        mensaje:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    PrestamoRequest:
+      type: object
+      required:
+        - monto
+        - tasaAnual
+        - meses
+      properties:
+        monto:
+          type: number
+        tasaAnual:
+          type: number
+        meses:
+          type: integer
+          minimum: 1
+          maximum: 360
+
+    PrestamoResponse:
+      type: object
+      properties:
+        cuotaMensual:
+          type: number
+        interesTotal:
+          type: number
+        totalPagar:
+          type: number
+
+    EstadoResponse:
+      type: object
+      properties:
+        tipo:
+          type: string
+        valorActual:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        codigo:
+          type: string
+        mensaje:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        detalles:
+          type: object
+
+    CategoriaRequest:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          maxLength: 255
+
+    CategoriaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    ProductoRequest:
+      type: object
+      required:
+        - nombre
+        - precio
+        - categoriaId
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 500
+        precio:
+          type: number
+        categoriaId:
+          type: integer
+          format: int64
+
+    ProductoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        precio:
+          type: number
+        categoriaId:
+          type: integer
+          format: int64
+        categoriaNombre:
+          type: string
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
